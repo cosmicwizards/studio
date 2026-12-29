@@ -21,18 +21,17 @@
       min-height: 100vh;
       margin: 0;
       padding: 24px 16px;
-      display: grid;
-      place-items: center;
       background:
         radial-gradient(ellipse at 50% -15%, #28234a 0%, transparent 48%),
         var(--page);
       color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     main {
-      width: min(100%, 520px);
-      margin: auto;
+      width: min(100%, 560px);
+      margin: 0 auto;
     }
 
     .header {
@@ -73,7 +72,7 @@
     }
 
     .subtitle {
-      max-width: 420px;
+      max-width: 440px;
       margin: 8px auto 0;
       color: var(--muted);
       font-size: .88rem;
@@ -81,11 +80,20 @@
     }
 
     .studio {
+      margin-bottom: 18px;
       padding: 10px;
       border: 1px solid var(--border);
       border-radius: 19px;
       background: linear-gradient(145deg, #202136, #171824);
       box-shadow: 0 18px 50px #0005;
+    }
+
+    .section-title {
+      margin: 3px 0 10px;
+      color: #e9e4ff;
+      font-size: 1rem;
+      font-weight: 750;
+      text-align: center;
     }
 
     .stage {
@@ -100,7 +108,22 @@
       isolation: isolate;
     }
 
-    canvas {
+    .banner-stage {
+      width: 100%;
+      aspect-ratio: 3 / 1;
+      background: #17152f;
+    }
+
+    #portraitCanvas {
+      position: absolute;
+      display: block;
+      max-width: none;
+      max-height: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #bannerCanvas {
       position: absolute;
       inset: 0;
       display: block;
@@ -108,12 +131,9 @@
       height: 100%;
     }
 
-    #background, #wizard { image-rendering: pixelated; }
-    #wizard { pointer-events: none; }
-
     .stage-shade {
       position: absolute;
-      z-index: 1;
+      z-index: 2;
       inset: 0;
       pointer-events: none;
       background:
@@ -123,7 +143,7 @@
 
     .stage-label {
       position: absolute;
-      z-index: 2;
+      z-index: 3;
       top: 10px;
       left: 10px;
       padding: 5px 8px;
@@ -144,7 +164,8 @@
       margin-top: 10px;
     }
 
-    button, input {
+    button,
+    input {
       min-height: 38px;
       border: 1px solid transparent;
       border-radius: 10px;
@@ -163,7 +184,10 @@
       border-color: var(--border);
       cursor: pointer;
       font-weight: 700;
-      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+      transition:
+        background .16s ease,
+        border-color .16s ease,
+        transform .16s ease;
     }
 
     button:hover {
@@ -174,7 +198,8 @@
 
     button:active { transform: translateY(0); }
 
-    button:focus-visible, input:focus-visible {
+    button:focus-visible,
+    input:focus-visible {
       outline: 3px solid #a996ff80;
       outline-offset: 2px;
     }
@@ -198,7 +223,8 @@
       line-height: 1;
     }
 
-    .seed-panel {
+    .seed-panel,
+    .handle-panel {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
@@ -242,7 +268,7 @@
       font-size: .74rem;
     }
 
-    #status {
+    .meta p {
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -258,18 +284,32 @@
       main { width: 100%; }
       .studio { padding: 8px; border-radius: 16px; }
       .stage { border-radius: 10px; }
-      .seed-panel { grid-template-columns: 1fr; }
-      .seed-panel button { width: 100%; }
+
+      .seed-panel,
+      .handle-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .seed-panel button,
+      .handle-panel button {
+        width: 100%;
+      }
+
       .meta {
         align-items: flex-start;
         flex-direction: column;
         gap: 3px;
       }
+
       .hint { text-align: left; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: .01ms !important; }
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
@@ -279,16 +319,21 @@
       <div class="eyebrow">Pixel art creator</div>
       <h1>Cosmic Wizard Studio</h1>
       <p class="subtitle">
-        Generate a pixel wizard with one of 20 robe designs, seven staff styles,
-        optional eyewear, and a monochromatic cosmic background.
-        Save a seed to recreate your favorite design.
+        Create a wizard portrait, then make a matching Cosmic Wizards banner
+        for your profile.
       </p>
     </header>
 
     <section class="studio" aria-label="Wizard generator">
-      <div class="stage">
-        <canvas id="background" width="80" height="80" aria-hidden="true"></canvas>
-        <canvas id="wizard" width="640" height="640" aria-label="Generated pixel wizard"></canvas>
+      <h2 class="section-title">Wizard Portrait</h2>
+
+      <div class="stage" id="portraitStage">
+        <canvas
+          id="portraitCanvas"
+          width="160"
+          height="160"
+          aria-label="Generated pixel wizard"
+        ></canvas>
         <div class="stage-shade"></div>
         <div class="stage-label">✦ Cosmic portrait</div>
       </div>
@@ -307,7 +352,12 @@
       <form class="seed-panel" id="seedForm">
         <div class="seed-field">
           <label for="seedInput">Recreate a design with its seed</label>
-          <input id="seedInput" type="text" placeholder="Enter a number or word" autocomplete="off">
+          <input
+            id="seedInput"
+            type="text"
+            placeholder="Enter a number or word"
+            autocomplete="off"
+          >
         </div>
         <button type="submit">
           <span class="button-icon" aria-hidden="true">↻</span>
@@ -320,29 +370,79 @@
         <span class="hint">Words work as seeds too</span>
       </div>
     </section>
+
+    <section class="studio" aria-label="Cosmic Wizards banner generator">
+      <h2 class="section-title">Cosmic Wizards Banner</h2>
+
+      <div class="stage banner-stage">
+        <canvas
+          id="bannerCanvas"
+          width="1500"
+          height="500"
+          aria-label="Cosmic Wizards banner"
+        ></canvas>
+        <div class="stage-shade"></div>
+        <div class="stage-label">✦ X.com profile banner</div>
+      </div>
+
+      <form class="handle-panel" id="bannerForm">
+        <div class="seed-field">
+          <label for="handleInput">Optional X.com @ handle</label>
+          <input
+            id="handleInput"
+            type="text"
+            placeholder="@yourhandle"
+            maxlength="40"
+            autocomplete="off"
+          >
+        </div>
+        <button class="primary" type="submit">
+          <span class="button-icon" aria-hidden="true">✦</span>
+          Update banner
+        </button>
+      </form>
+
+      <div class="toolbar">
+        <button id="downloadBanner" type="button">
+          <span class="button-icon" aria-hidden="true">↓</span>
+          Download banner PNG
+        </button>
+      </div>
+
+      <div class="meta">
+        <p id="bannerStatus" aria-live="polite">Banner ready.</p>
+        <span class="hint">1500 × 500 PNG</span>
+      </div>
+    </section>
   </main>
 
   <script>
     "use strict";
 
-    const SIZE = 640;
+    const ART_SIZE = 160;
     const BG_SIZE = 80;
     const BG_PIXEL = 4;
-    const BUCKLE_TOP = 432;
+    const BANNER_WIDTH = 1500;
+    const BANNER_HEIGHT = 500;
 
-    const backgroundCanvas = document.getElementById("background");
-    const backgroundContext = backgroundCanvas.getContext("2d");
-    const wizardCanvas = document.getElementById("wizard");
-    const wizardContext = wizardCanvas.getContext("2d");
+    const portraitStage = document.getElementById("portraitStage");
+    const portraitCanvas = document.getElementById("portraitCanvas");
+    const portraitContext = portraitCanvas.getContext("2d", { alpha: false });
+
+    const bannerCanvas = document.getElementById("bannerCanvas");
+    const bannerContext = bannerCanvas.getContext("2d", { alpha: false });
+
     const statusText = document.getElementById("status");
+    const bannerStatus = document.getElementById("bannerStatus");
     const seedInput = document.getElementById("seedInput");
+    const handleInput = document.getElementById("handleInput");
 
     const reducedMotion = window.matchMedia
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : { matches: false };
 
-    backgroundContext.imageSmoothingEnabled = false;
-    wizardContext.imageSmoothingEnabled = false;
+    portraitContext.imageSmoothingEnabled = false;
+    bannerContext.imageSmoothingEnabled = false;
 
     const wizardPalettes = [
       {
@@ -438,6 +538,31 @@
     let animationFrame = 0;
     let startTime = 0;
     let lastDrawTime = 0;
+    let portraitScale = 1;
+
+    function fitPortrait() {
+      const available = Math.floor(
+        Math.min(portraitStage.clientWidth, portraitStage.clientHeight)
+      );
+
+      // Keep the display scale an integer. At very narrow sizes, the
+      // canvas stays at native size and is clipped rather than distorted.
+      portraitScale = Math.max(1, Math.floor(available / ART_SIZE));
+      const displaySize = ART_SIZE * portraitScale;
+
+      portraitCanvas.style.width = displaySize + "px";
+      portraitCanvas.style.height = displaySize + "px";
+      portraitCanvas.style.left =
+        Math.floor((portraitStage.clientWidth - displaySize) / 2) + "px";
+      portraitCanvas.style.top =
+        Math.floor((portraitStage.clientHeight - displaySize) / 2) + "px";
+    }
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(fitPortrait).observe(portraitStage);
+    } else {
+      window.addEventListener("resize", fitPortrait);
+    }
 
     function createRandom(seed) {
       let state = seed >>> 0;
@@ -517,9 +642,16 @@
       };
     }
 
+    // All original coordinates are on an 8-unit grid, which maps exactly
+    // to whole pixels on the 160×160 canvas. Convert coordinates here.
     function rect(x, y, width, height, color) {
-      wizardContext.fillStyle = color;
-      wizardContext.fillRect(x, y, width, height);
+      const x1 = x / 4;
+      const y1 = y / 4;
+      const x2 = (x + width) / 4;
+      const y2 = (y + height) / 4;
+
+      portraitContext.fillStyle = color;
+      portraitContext.fillRect(x1, y1, x2 - x1, y2 - y1);
     }
 
     function getEyewearName(style) {
@@ -529,18 +661,28 @@
     function generateWizard(seed = randomSeed()) {
       stopAnimation();
       scene = createScene(seed);
-      drawWizard();
+
+      drawPortrait(0);
 
       statusText.textContent =
         `Seed ${seed} · ${robeStyles[scene.robeStyle]} · ${scene.spacePalette.name} · ${getEyewearName(scene.eyewearStyle)} · ${staffStyles[scene.staffStyle]}`;
 
       seedInput.value = String(seed);
       startTime = performance.now();
-      drawPixelBackground(0);
+      drawBanner();
+      fitPortrait();
 
       if (!reducedMotion.matches && !document.hidden) {
         animationFrame = requestAnimationFrame(animateBackground);
       }
+    }
+
+    function drawPortrait(elapsed) {
+      if (!scene) return;
+
+      portraitContext.clearRect(0, 0, ART_SIZE, ART_SIZE);
+      drawPixelBackground(elapsed);
+      drawWizard();
     }
 
     function stopAnimation() {
@@ -557,7 +699,7 @@
       }
 
       if (time - lastDrawTime >= 45) {
-        drawPixelBackground(time - startTime);
+        drawPortrait(time - startTime);
         lastDrawTime = time;
       }
 
@@ -565,27 +707,24 @@
     }
 
     function drawPixelBackground(elapsed) {
-      if (!scene) return;
-
       const colors = scene.spacePalette.colors;
       const phase = scene.phase + elapsed * 0.00018;
 
-      backgroundContext.clearRect(0, 0, BG_SIZE, BG_SIZE);
-      backgroundContext.imageSmoothingEnabled = false;
-
-      for (let y = 0; y < BG_SIZE; y += BG_PIXEL) {
-        for (let x = 0; x < BG_SIZE; x += BG_PIXEL) {
-          const waveA = Math.sin(x * 0.075 + phase);
-          const waveB = Math.cos(y * 0.068 - phase * 0.78);
-          const waveC = Math.sin((x + y) * 0.038 + phase * 0.48);
+      for (let y = 0; y < ART_SIZE; y++) {
+        for (let x = 0; x < ART_SIZE; x++) {
+          const bx = Math.floor(x / 2);
+          const by = Math.floor(y / 2);
+          const waveA = Math.sin(bx * 0.075 + phase);
+          const waveB = Math.cos(by * 0.068 - phase * 0.78);
+          const waveC = Math.sin((bx + by) * 0.038 + phase * 0.48);
           const blend = (waveA + waveB + waveC + 3) / 6;
           const colorIndex = Math.min(
             colors.length - 1,
             Math.floor(blend * colors.length)
           );
 
-          backgroundContext.fillStyle = colors[colorIndex];
-          backgroundContext.fillRect(x, y, BG_PIXEL, BG_PIXEL);
+          portraitContext.fillStyle = colors[colorIndex];
+          portraitContext.fillRect(x, y, 1, 1);
         }
       }
 
@@ -593,8 +732,8 @@
 
       if (scene.moonVisible) {
         drawPixelMoon(
-          scene.moonX,
-          scene.moonY,
+          scene.moonX * 2,
+          scene.moonY * 2,
           scene.moonSize,
           colors[colors.length - 1],
           colors[colors.length - 2]
@@ -604,11 +743,19 @@
 
     function drawStars(elapsed) {
       for (const star of scene.stars) {
-        const twinkle = Math.sin(elapsed * 0.002 * star.twinkleSpeed + star.phase);
+        const twinkle = Math.sin(
+          elapsed * 0.002 * star.twinkleSpeed + star.phase
+        );
+
         if (twinkle < -0.35) continue;
 
-        backgroundContext.fillStyle = star.color;
-        backgroundContext.fillRect(star.x, star.y, star.size, star.size);
+        portraitContext.fillStyle = star.color;
+        portraitContext.fillRect(
+          star.x * 2,
+          star.y * 2,
+          star.size * 2,
+          star.size * 2
+        );
       }
     }
 
@@ -622,20 +769,26 @@
         for (let col = 0; col < rows[row].length; col++) {
           if (rows[row][col] !== "1") continue;
 
-          const pixelColor = col > 4 || (row > 4 && col > 2) ? shade : color;
-          backgroundContext.fillStyle = pixelColor;
-          backgroundContext.fillRect(x + col * size, y + row * size, size, size);
+          const pixelColor =
+            col > 4 || (row > 4 && col > 2) ? shade : color;
+
+          portraitContext.fillStyle = pixelColor;
+          portraitContext.fillRect(
+            x + col * size * 2,
+            y + row * size * 2,
+            size * 2,
+            size * 2
+          );
         }
       }
 
-      backgroundContext.fillStyle = shade;
-      backgroundContext.fillRect(x + size * 2, y + size * 2, size, size);
-      backgroundContext.fillRect(x + size * 4, y + size * 4, size, size);
+      portraitContext.fillStyle = shade;
+      portraitContext.fillRect(x + size * 4, y + size * 4, size * 2, size * 2);
+      portraitContext.fillRect(x + size * 8, y + size * 8, size * 2, size * 2);
     }
 
     function drawWizard() {
       const p = scene.wizardPalette;
-      wizardContext.clearRect(0, 0, SIZE, SIZE);
 
       drawRobe(p);
 
@@ -668,143 +821,180 @@
     }
 
     function drawRobe(p) {
-      rect(176, 420, 288, 150, p.robeDark);
-      rect(192, 404, 256, 166, p.robe);
-      rect(216, 420, 208, 150, p.robeLight);
-      rect(240, 436, 160, 134, p.robe);
-      rect(304, 420, 32, 150, p.trim);
+      const left = 176;
+      const top = 404;
+      const width = 288;
+      const height = 236;
+
+      portraitContext.save();
+      portraitContext.beginPath();
+      portraitContext.rect(left / 4, top / 4, width / 4, height / 4);
+      portraitContext.clip();
+
+      rect(left, top, width, height, p.robeDark);
+      rect(192, top, 256, height, p.robe);
+      rect(216, top, 208, height, p.robeLight);
+      rect(240, top, 160, height, p.robe);
+      rect(304, top, 32, height, p.trim);
 
       switch (scene.robeStyle) {
         case 0:
-          rect(216, 420, 24, 150, p.robeDark);
-          rect(400, 420, 24, 150, p.robeDark);
+          rect(216, top, 24, height, p.robeDark);
+          rect(400, top, 24, height, p.robeDark);
+          rect(296, top, 8, height, p.robeLight);
+          rect(336, top, 8, height, p.robeLight);
           break;
         case 1:
-          rect(216, 420, 80, 150, p.robeDark);
-          rect(344, 420, 80, 150, p.robeDark);
-          rect(296, 420, 48, 150, p.robeLight);
+          rect(240, top, 56, height, p.robeDark);
+          rect(344, top, 56, height, p.robeDark);
+          rect(296, top, 48, height, p.robeLight);
+          rect(304, top, 32, height, p.trim);
           break;
         case 2:
-          rect(224, 404, 192, 32, p.robeDark);
-          rect(240, 436, 160, 24, p.robeLight);
-          rect(256, 460, 128, 110, p.robe);
+          rect(224, top, 192, 32, p.robeDark);
+          rect(240, top + 32, 160, 24, p.robeLight);
+          rect(256, top + 56, 128, height - 56, p.robe);
+          rect(288, top + 56, 16, height - 56, p.robeLight);
+          rect(336, top + 56, 16, height - 56, p.robeLight);
           break;
         case 3:
-          rect(264, 392, 112, 40, p.robeDark);
-          rect(280, 392, 80, 32, p.robeLight);
-          rect(296, 408, 48, 24, p.trim);
+          rect(264, top - 12, 112, 40, p.robeDark);
+          rect(280, top - 12, 80, 32, p.robeLight);
+          rect(296, top + 4, 48, 24, p.trim);
+          rect(304, top + 28, 32, height - 28, p.trim);
           break;
         case 4:
-          rect(184, 404, 96, 64, p.robeDark);
-          rect(360, 404, 96, 64, p.robeDark);
-          rect(200, 412, 80, 40, p.robeLight);
-          rect(360, 412, 80, 40, p.robeLight);
+          rect(184, top, 96, 64, p.robeDark);
+          rect(360, top, 96, 64, p.robeDark);
+          rect(200, top + 8, 80, 40, p.robeLight);
+          rect(360, top + 8, 80, 40, p.robeLight);
+          rect(216, top + 48, 16, height - 48, p.trim);
+          rect(408, top + 48, 16, height - 48, p.trim);
           break;
         case 5:
-          rect(176, 420, 64, 88, p.robeLight);
-          rect(400, 420, 64, 88, p.robeLight);
-          rect(184, 492, 48, 32, p.robeDark);
-          rect(408, 492, 48, 32, p.robeDark);
+          rect(176, top + 16, 64, 88, p.robeLight);
+          rect(400, top + 16, 64, 88, p.robeLight);
+          rect(184, top + 88, 48, 32, p.robeDark);
+          rect(408, top + 88, 48, 32, p.robeDark);
+          rect(240, top + 16, 16, height - 16, p.trim);
+          rect(384, top + 16, 16, height - 16, p.trim);
           break;
         case 6:
-          rect(224, 420, 40, 32, p.trim);
-          rect(264, 452, 40, 32, p.trim);
-          rect(336, 420, 40, 32, p.trim);
-          rect(376, 452, 40, 32, p.trim);
-          rect(304, 420, 32, 150, p.robeDark);
+          rect(224, top + 16, 40, 32, p.trim);
+          rect(264, top + 48, 40, 32, p.trim);
+          rect(336, top + 16, 40, 32, p.trim);
+          rect(376, top + 48, 40, 32, p.trim);
+          rect(304, top, 32, height, p.robeDark);
+          rect(296, top, 8, height, p.trim);
+          rect(336, top, 8, height, p.trim);
           break;
         case 7:
-          rect(240, 420, 160, 150, p.robeDark);
-          rect(256, 436, 128, 134, p.robe);
-          rect(280, 456, 16, 16, p.trim);
-          rect(344, 488, 16, 16, p.trim);
-          rect(280, 528, 16, 16, p.trim);
+          rect(240, top, 160, height, p.robeDark);
+          rect(256, top, 128, height, p.robe);
+          rect(280, top + 52, 16, 16, p.trim);
+          rect(344, top + 84, 16, 16, p.trim);
+          rect(280, top + 124, 16, 16, p.trim);
+          rect(344, top + 164, 16, 16, p.trim);
           break;
         case 8:
-          rect(192, 404, 48, 166, p.robeDark);
-          rect(400, 404, 48, 166, p.robeDark);
-          rect(208, 420, 32, 120, p.robeLight);
-          rect(400, 420, 32, 120, p.robeLight);
-          rect(288, 420, 64, 150, p.robeDark);
+          rect(192, top, 48, height, p.robeDark);
+          rect(400, top, 48, height, p.robeDark);
+          rect(208, top, 32, height, p.robeLight);
+          rect(400, top, 32, height, p.robeLight);
+          rect(288, top, 64, height, p.robeDark);
+          rect(304, top, 32, height, p.trim);
           break;
         case 9:
-          rect(208, 404, 224, 24, p.trim);
-          rect(224, 428, 192, 16, p.robeDark);
-          rect(288, 444, 64, 126, p.robeLight);
-          rect(304, 444, 32, 126, p.trim);
+          rect(208, top, 224, 24, p.trim);
+          rect(224, top + 24, 192, 16, p.robeDark);
+          rect(288, top + 40, 64, height - 40, p.robeLight);
+          rect(304, top + 40, 32, height - 40, p.trim);
+          rect(240, top, 16, height, p.trim);
+          rect(384, top, 16, height, p.trim);
           break;
         case 10:
-          rect(208, 404, 112, 96, p.robeLight);
-          rect(320, 404, 112, 48, p.robeDark);
-          rect(208, 484, 64, 86, p.robeDark);
-          rect(368, 444, 64, 126, p.robeLight);
+          rect(208, top, 112, 96, p.robeLight);
+          rect(320, top, 112, 48, p.robeDark);
+          rect(208, top + 80, 64, height - 80, p.robeDark);
+          rect(368, top + 40, 64, height - 40, p.robeLight);
+          rect(288, top, 16, height, p.trim);
+          rect(336, top, 16, height, p.trim);
           break;
         case 11:
-          rect(200, 404, 56, 166, p.robeDark);
-          rect(384, 404, 56, 166, p.robeDark);
-          rect(216, 420, 40, 120, p.robeLight);
-          rect(384, 420, 40, 120, p.robeLight);
-          rect(280, 404, 80, 28, p.hatDark);
+          rect(200, top, 56, height, p.robeDark);
+          rect(384, top, 56, height, p.robeDark);
+          rect(216, top, 40, height, p.robeLight);
+          rect(384, top, 40, height, p.robeLight);
+          rect(280, top, 80, 28, p.hatDark);
+          rect(304, top + 28, 32, height - 28, p.trim);
           break;
         case 12:
-          rect(240, 420, 160, 150, p.robeDark);
-          rect(256, 420, 128, 150, p.robe);
-          rect(280, 440, 16, 16, p.trim);
-          rect(344, 440, 16, 16, p.trim);
-          rect(280, 480, 16, 16, p.trim);
-          rect(344, 480, 16, 16, p.trim);
+          rect(240, top, 160, height, p.robeDark);
+          rect(256, top, 128, height, p.robe);
+          rect(280, top + 36, 16, 16, p.trim);
+          rect(344, top + 36, 16, 16, p.trim);
+          rect(280, top + 76, 16, 16, p.trim);
+          rect(344, top + 76, 16, 16, p.trim);
+          rect(280, top + 116, 16, 16, p.trim);
+          rect(344, top + 116, 16, 16, p.trim);
           break;
         case 13:
-          rect(192, 452, 256, 24, p.robeDark);
-          rect(208, 452, 224, 16, p.trim);
-          rect(296, 444, 48, 32, p.glow);
+          rect(192, top + 48, 256, 24, p.robeDark);
+          rect(208, top + 48, 224, 16, p.trim);
+          rect(296, top + 40, 48, 32, p.glow);
+          rect(304, top + 72, 32, height - 72, p.trim);
           break;
         case 14:
-          rect(256, 420, 128, 150, p.robeDark);
-          rect(272, 420, 96, 150, p.robeLight);
-          rect(288, 436, 64, 134, p.robe);
-          rect(304, 436, 32, 134, p.trim);
+          rect(256, top, 128, height, p.robeDark);
+          rect(272, top, 96, height, p.robeLight);
+          rect(288, top, 64, height, p.robe);
+          rect(304, top, 32, height, p.trim);
           break;
         case 15:
-          rect(192, 404, 24, 166, p.trim);
-          rect(424, 404, 24, 166, p.trim);
-          rect(216, 548, 208, 22, p.trim);
-          rect(240, 420, 16, 128, p.robeDark);
-          rect(384, 420, 16, 128, p.robeDark);
+          rect(192, top, 24, height, p.trim);
+          rect(424, top, 24, height, p.trim);
+          rect(216, top + 208, 208, 28, p.trim);
+          rect(240, top, 16, 208, p.robeDark);
+          rect(384, top, 16, 208, p.robeDark);
           break;
         case 16:
-          rect(208, 404, 64, 166, p.robeDark);
-          rect(368, 404, 64, 166, p.robeDark);
-          rect(272, 420, 96, 150, p.robeLight);
-          rect(296, 420, 48, 150, p.robe);
-          rect(280, 420, 16, 72, p.trim);
-          rect(344, 420, 16, 72, p.trim);
+          rect(208, top, 64, height, p.robeDark);
+          rect(368, top, 64, height, p.robeDark);
+          rect(272, top, 96, height, p.robeLight);
+          rect(296, top, 48, height, p.robe);
+          rect(280, top + 16, 16, 72, p.trim);
+          rect(344, top + 16, 16, 72, p.trim);
           break;
         case 17:
-          rect(184, 404, 48, 166, p.robeDark);
-          rect(408, 404, 48, 166, p.robeDark);
-          rect(200, 420, 32, 134, p.robeLight);
-          rect(408, 420, 32, 134, p.robeLight);
-          rect(248, 436, 144, 134, p.robe);
+          rect(184, top, 48, height, p.robeDark);
+          rect(408, top, 48, height, p.robeDark);
+          rect(200, top, 32, height, p.robeLight);
+          rect(408, top, 32, height, p.robeLight);
+          rect(248, top, 144, height, p.robe);
+          rect(304, top, 32, height, p.trim);
           break;
         case 18:
-          rect(224, 420, 192, 150, p.robeDark);
-          rect(240, 420, 160, 150, p.robe);
-          rect(256, 436, 128, 134, p.robeLight);
-          rect(272, 452, 16, 16, p.trim);
-          rect(352, 452, 16, 16, p.trim);
-          rect(312, 484, 16, 16, p.trim);
+          rect(224, top, 192, height, p.robeDark);
+          rect(240, top, 160, height, p.robe);
+          rect(256, top, 128, height, p.robeLight);
+          rect(272, top, 16, height, p.robe);
+          rect(352, top, 16, height, p.robe);
+          rect(272, top + 48, 16, 16, p.trim);
+          rect(352, top + 48, 16, 16, p.trim);
+          rect(312, top + 80, 16, 16, p.trim);
           break;
         case 19:
-          rect(192, 404, 64, 166, p.robeDark);
-          rect(384, 404, 64, 166, p.robeDark);
-          rect(208, 412, 48, 48, p.trim);
-          rect(384, 412, 48, 48, p.trim);
-          rect(240, 420, 160, 150, p.robeLight);
-          rect(288, 420, 64, 150, p.robe);
-          rect(304, 420, 32, 150, p.trim);
+          rect(192, top, 64, height, p.robeDark);
+          rect(384, top, 64, height, p.robeDark);
+          rect(208, top + 8, 48, 48, p.trim);
+          rect(384, top + 8, 48, 48, p.trim);
+          rect(240, top, 160, height, p.robeLight);
+          rect(288, top, 64, height, p.robe);
+          rect(304, top, 32, height, p.trim);
           break;
       }
+
+      portraitContext.restore();
     }
 
     function drawHat(p) {
@@ -926,16 +1116,9 @@
         [[248, 328, 144, 24], [240, 352, 160, 24], [256, 376, 128, 24], [272, 400, 96, 24]]
       ];
 
-      wizardContext.save();
-      wizardContext.beginPath();
-      wizardContext.rect(0, 0, SIZE, BUCKLE_TOP);
-      wizardContext.clip();
-
       for (const [x, y, width, height] of styles[scene.beardStyle]) {
         rect(x, y, width, height, p.beard);
       }
-
-      wizardContext.restore();
     }
 
     function drawEyewear(p) {
@@ -1126,39 +1309,127 @@
       rect(left, 256, 8, 8, p.crystalShade);
     }
 
-    function downloadPNG() {
+    function normalizeHandle(value) {
+      let handle = value.trim();
+
+      handle = handle
+        .replace(/^https?:\/\/(www\.)?x\.com\//i, "")
+        .replace(/^https?:\/\/(www\.)?twitter\.com\//i, "")
+        .replace(/^@+/, "")
+        .replace(/[/?#].*$/, "")
+        .replace(/[^a-zA-Z0-9_]/g, "")
+        .slice(0, 15);
+
+      return handle ? "@" + handle : "";
+    }
+
+    function drawBanner() {
       if (!scene) return;
 
-      const output = document.createElement("canvas");
-      output.width = SIZE;
-      output.height = SIZE;
+      const colors = scene.spacePalette.colors;
+      bannerContext.clearRect(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
 
-      const context = output.getContext("2d");
-      if (!context) {
-        statusText.textContent = "Unable to create the PNG.";
+      for (let y = 0; y < BANNER_HEIGHT; y += 10) {
+        for (let x = 0; x < BANNER_WIDTH; x += 10) {
+          const waveA = Math.sin(x * 0.009 + scene.phase);
+          const waveB = Math.cos(y * 0.018 - scene.phase);
+          const waveC = Math.sin((x + y) * 0.005 + scene.phase * 0.5);
+          const blend = (waveA + waveB + waveC + 3) / 6;
+          const colorIndex = Math.min(
+            colors.length - 1,
+            Math.floor(blend * colors.length)
+          );
+
+          bannerContext.fillStyle = colors[colorIndex];
+          bannerContext.fillRect(x, y, 10, 10);
+        }
+      }
+
+      for (let i = 0; i < 125; i++) {
+        const x = (i * 197 + scene.seed % 997) % BANNER_WIDTH;
+        const y = (i * 83 + scene.seed % 389) % BANNER_HEIGHT;
+        const size = i % 11 === 0 ? 5 : 3;
+
+        bannerContext.fillStyle = i % 3 === 0 ? "#fff0c1" : "#e8ddff";
+        bannerContext.fillRect(x, y, size, size);
+      }
+
+      const panelGradient = bannerContext.createLinearGradient(360, 0, 1210, 0);
+      panelGradient.addColorStop(0, "#09091400");
+      panelGradient.addColorStop(.18, "#090914b8");
+      panelGradient.addColorStop(.82, "#090914b8");
+      panelGradient.addColorStop(1, "#09091400");
+
+      bannerContext.fillStyle = panelGradient;
+      bannerContext.fillRect(280, 0, 940, BANNER_HEIGHT);
+
+      drawBannerStar(500, 110, 18, "#fff0a8");
+      drawBannerStar(1035, 355, 14, "#d8c5ff");
+      drawBannerStar(1135, 115, 10, "#b8f5ff");
+
+      bannerContext.textAlign = "center";
+      bannerContext.textBaseline = "middle";
+      bannerContext.shadowColor = "#080612";
+      bannerContext.shadowBlur = 18;
+      bannerContext.shadowOffsetY = 5;
+
+      bannerContext.fillStyle = "#f8f2ff";
+      bannerContext.font = "900 104px system-ui, sans-serif";
+      bannerContext.fillText("COSMIC WIZARDS", 750, 220, 1050);
+
+      bannerContext.shadowBlur = 0;
+      bannerContext.shadowOffsetY = 0;
+
+      bannerContext.fillStyle = scene.wizardPalette.trim;
+      bannerContext.fillRect(480, 294, 540, 5);
+
+      const handle = normalizeHandle(handleInput.value);
+
+      if (handle) {
+        bannerContext.fillStyle = "#e5ddff";
+        bannerContext.font = "700 42px system-ui, sans-serif";
+        bannerContext.fillText(handle, 750, 365, 760);
+      } else {
+        bannerContext.fillStyle = "#d2c9e9";
+        bannerContext.font = "600 27px system-ui, sans-serif";
+        bannerContext.fillText("A COSMIC COMMUNITY", 750, 365, 760);
+      }
+
+      bannerContext.textAlign = "left";
+      bannerContext.textBaseline = "alphabetic";
+
+      bannerStatus.textContent = handle
+        ? `Banner ready with ${handle}.`
+        : "Banner ready. Add an optional X.com handle.";
+    }
+
+    function drawBannerStar(x, y, size, color) {
+      const half = Math.max(2, Math.floor(size / 3));
+
+      bannerContext.fillStyle = color;
+      bannerContext.fillRect(x - half, y - size, half * 2, size * 2);
+      bannerContext.fillRect(x - size, y - half, size * 2, half * 2);
+      bannerContext.fillRect(x - half, y - half, half * 2, half * 2);
+    }
+
+    function downloadCanvasPNG(canvas, filename, statusElement) {
+      if (!canvas.toBlob) {
+        statusElement.textContent =
+          "PNG export is not supported by this browser.";
         return;
       }
 
-      drawPixelBackground(performance.now() - startTime);
-      context.imageSmoothingEnabled = false;
-      context.drawImage(backgroundCanvas, 0, 0, SIZE, SIZE);
-      context.drawImage(wizardCanvas, 0, 0);
-
-      if (!output.toBlob) {
-        statusText.textContent = "PNG export is not supported by this browser.";
-        return;
-      }
-
-      output.toBlob(function (blob) {
+      canvas.toBlob(function (blob) {
         if (!blob) {
-          statusText.textContent = "PNG creation failed. Try another browser.";
+          statusElement.textContent =
+            "PNG creation failed. Try another browser.";
           return;
         }
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "cosmic-wizard-" + scene.seed + ".png";
+        link.download = filename;
         link.style.display = "none";
         document.body.appendChild(link);
         link.click();
@@ -1168,7 +1439,7 @@
           URL.revokeObjectURL(url);
         }, 60000);
 
-        statusText.textContent =
+        statusElement.textContent =
           "Download requested. Check your browser downloads.";
       }, "image/png");
     }
@@ -1177,7 +1448,17 @@
       generateWizard();
     });
 
-    document.getElementById("download").addEventListener("click", downloadPNG);
+    document.getElementById("download").addEventListener("click", function () {
+      if (!scene) return;
+
+      drawPortrait(performance.now() - startTime);
+
+      downloadCanvasPNG(
+        portraitCanvas,
+        "cosmic-wizard-" + scene.seed + ".png",
+        statusText
+      );
+    });
 
     document.getElementById("seedForm").addEventListener("submit", function (event) {
       event.preventDefault();
@@ -1197,6 +1478,26 @@
       generateWizard(seed);
     });
 
+    document.getElementById("bannerForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      drawBanner();
+    });
+
+    handleInput.addEventListener("input", drawBanner);
+
+    document.getElementById("downloadBanner").addEventListener("click", function () {
+      drawBanner();
+
+      const handle = normalizeHandle(handleInput.value);
+      const suffix = handle ? "-" + handle.slice(1).toLowerCase() : "";
+
+      downloadCanvasPNG(
+        bannerCanvas,
+        "cosmic-wizards-banner" + suffix + ".png",
+        bannerStatus
+      );
+    });
+
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         stopAnimation();
@@ -1209,7 +1510,7 @@
     function handleMotionChange(event) {
       if (event.matches) {
         stopAnimation();
-        drawPixelBackground(0);
+        drawPortrait(0);
       } else if (scene && !document.hidden) {
         startTime = performance.now();
         animationFrame = requestAnimationFrame(animateBackground);
@@ -1222,6 +1523,7 @@
       reducedMotion.addListener(handleMotionChange);
     }
 
+    fitPortrait();
     generateWizard();
   </script>
 </body>
