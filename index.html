@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111c">
+  <title>Cosmic Wizard Studio</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #10111c;
+      --text: #f5f2ff;
+      --muted: #aaa9be;
+      --border: #34344d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 50% -15%, #28234a 0%, transparent 48%),
+        var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(100%, 520px);
+      margin: auto;
+    }
+
+    .header {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+      padding: 5px 10px;
+      border: 1px solid #484064;
+      border-radius: 999px;
+      background: #211d31;
+      color: #d1c6ff;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #b9a6ff;
+      box-shadow: 0 0 10px #b9a6ff;
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 5vw, 2.3rem);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    .subtitle {
+      max-width: 420px;
+      margin: 8px auto 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .studio {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: linear-gradient(145deg, #202136, #171824);
+      box-shadow: 0 18px 50px #0005;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 390px);
+      margin: 0 auto;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid #ffffff1c;
+      border-radius: 12px;
+      background: #17152f;
+      isolation: isolate;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #background, #wizard { image-rendering: pixelated; }
+    #wizard { pointer-events: none; }
+
+    .stage-shade {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, #00000012, transparent 20%, transparent 78%, #00000022),
+        radial-gradient(ellipse at center, transparent 48%, #08081220 100%);
+    }
+
+    .stage-label {
+      position: absolute;
+      z-index: 2;
+      top: 10px;
+      left: 10px;
+      padding: 5px 8px;
+      border: 1px solid #ffffff25;
+      border-radius: 999px;
+      background: #11111ccc;
+      color: #eeebff;
+      font-size: .68rem;
+      font-weight: 650;
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button, input {
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      font-size: .84rem;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      background: #202136;
+      border-color: var(--border);
+      cursor: pointer;
+      font-weight: 700;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    button:hover {
+      border-color: #71649f;
+      background: #292943;
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: translateY(0); }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #a996ff80;
+      outline-offset: 2px;
+    }
+
+    .primary {
+      border-color: #a08bff;
+      background: linear-gradient(135deg, #8069ed, #6750cf);
+    }
+
+    .primary:hover {
+      border-color: #c1b5ff;
+      background: linear-gradient(135deg, #927fff, #7660e1);
+    }
+
+    .button-icon {
+      display: inline-grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      font-size: .95rem;
+      line-height: 1;
+    }
+
+    .seed-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #13141f;
+    }
+
+    .seed-field { min-width: 0; }
+
+    .seed-field label {
+      display: block;
+      margin: 0 0 5px 2px;
+      color: #c6c4d7;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border-color: #38394f;
+      background: #1b1c2a;
+      outline: none;
+    }
+
+    input::placeholder { color: #77778d; }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 24px;
+      margin: 7px 2px 0;
+      color: var(--muted);
+      font-size: .74rem;
+    }
+
+    #status {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .hint {
+      flex: none;
+      color: #77778d;
+      text-align: right;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 18px 12px; }
+      main { width: 100%; }
+      .studio { padding: 8px; border-radius: 16px; }
+      .stage { border-radius: 10px; }
+      .seed-panel { grid-template-columns: 1fr; }
+      .seed-panel button { width: 100%; }
+      .meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .hint { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="header">
+      <div class="eyebrow">Pixel art creator</div>
+      <h1>Cosmic Wizard Studio</h1>
+      <p class="subtitle">
+        Generate a pixel wizard with one of 20 robe designs, seven staff styles,
+        optional eyewear, and a monochromatic cosmic background.
+        Save a seed to recreate your favorite design.
+      </p>
+    </header>
+
+    <section class="studio" aria-label="Wizard generator">
+      <div class="stage">
+        <canvas id="background" width="80" height="80" aria-hidden="true"></canvas>
+        <canvas id="wizard" width="640" height="640" aria-label="Generated pixel wizard"></canvas>
+        <div class="stage-shade"></div>
+        <div class="stage-label">✦ Cosmic portrait</div>
+      </div>
+
+      <div class="toolbar">
+        <button class="primary" id="generate" type="button">
+          <span class="button-icon" aria-hidden="true">✦</span>
+          Generate wizard
+        </button>
+        <button id="download" type="button">
+          <span class="button-icon" aria-hidden="true">↓</span>
+          Download PNG
+        </button>
+      </div>
+
+      <form class="seed-panel" id="seedForm">
+        <div class="seed-field">
+          <label for="seedInput">Recreate a design with its seed</label>
+          <input id="seedInput" type="text" placeholder="Enter a number or word" autocomplete="off">
+        </div>
+        <button type="submit">
+          <span class="button-icon" aria-hidden="true">↻</span>
+          Load seed
+        </button>
+      </form>
+
+      <div class="meta">
+        <p id="status" aria-live="polite">Ready to create.</p>
+        <span class="hint">Words work as seeds too</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const SIZE = 640;
+    const BG_SIZE = 80;
+    const BG_PIXEL = 4;
+    const BUCKLE_TOP = 432;
+
+    const backgroundCanvas = document.getElementById("background");
+    const backgroundContext = backgroundCanvas.getContext("2d");
+    const wizardCanvas = document.getElementById("wizard");
+    const wizardContext = wizardCanvas.getContext("2d");
+    const statusText = document.getElementById("status");
+    const seedInput = document.getElementById("seedInput");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    backgroundContext.imageSmoothingEnabled = false;
+    wizardContext.imageSmoothingEnabled = false;
+
+    const wizardPalettes = [
+      {
+        robe: "#493b91", robeLight: "#7666d4", robeDark: "#29235f",
+        hat: "#382b78", hatLight: "#5946a8", hatDark: "#21194e",
+        trim: "#f3cf72", skin: "#efbd9b", beard: "#d9d5e8",
+        hair: "#d9d5e8", glow: "#a88cff", crystalShade: "#7055c9"
+      },
+      {
+        robe: "#176b70", robeLight: "#39a5a0", robeDark: "#10454f",
+        hat: "#14545e", hatLight: "#237c7e", hatDark: "#0c3c48",
+        trim: "#f5d47a", skin: "#bd7955", beard: "#543a32",
+        hair: "#543a32", glow: "#5de1d2", crystalShade: "#278f91"
+      },
+      {
+        robe: "#8b3e5d", robeLight: "#d36b83", robeDark: "#5d294b",
+        hat: "#702f55", hatLight: "#a54d70", hatDark: "#4b203f",
+        trim: "#f5c86c", skin: "#f0c4a0", beard: "#704c39",
+        hair: "#704c39", glow: "#ff83b4", crystalShade: "#c34f85"
+      },
+      {
+        robe: "#354d7c", robeLight: "#6385bd", robeDark: "#253454",
+        hat: "#293e6b", hatLight: "#49689d", hatDark: "#1b2c52",
+        trim: "#e7c66c", skin: "#d99b70", beard: "#b7c5d0",
+        hair: "#b7c5d0", glow: "#75c8ff", crystalShade: "#4389cf"
+      },
+      {
+        robe: "#6a4b2c", robeLight: "#a8793f", robeDark: "#47331f",
+        hat: "#573b24", hatLight: "#805531", hatDark: "#382619",
+        trim: "#e9d28d", skin: "#f1c8a5", beard: "#49352a",
+        hair: "#49352a", glow: "#ffc76d", crystalShade: "#d58a3e"
+      },
+      {
+        robe: "#51425f", robeLight: "#8b6b9c", robeDark: "#30243c",
+        hat: "#3e2b54", hatLight: "#684a83", hatDark: "#251a35",
+        trim: "#d8c58a", skin: "#d9a985", beard: "#d5c9bd",
+        hair: "#d5c9bd", glow: "#c2a5ff", crystalShade: "#8068b1"
+      },
+      {
+        robe: "#5d4b32", robeLight: "#a1844c", robeDark: "#3d3023",
+        hat: "#443123", hatLight: "#73502e", hatDark: "#2d2119",
+        trim: "#f0d583", skin: "#c98c69", beard: "#e0c28c",
+        hair: "#e0c28c", glow: "#f4bf62", crystalShade: "#b77a3f"
+      }
+    ];
+
+    // Each background is monochromatic: all colors are shades of one hue.
+    const spacePalettes = [
+      { name: "Violet nebula", colors: ["#100b20", "#21133d", "#38205e", "#59358a", "#8056b8", "#ad83d6", "#d5b9ed"] },
+      { name: "Blue galaxy", colors: ["#071326", "#0d2140", "#15345f", "#205083", "#3472a8", "#6098c5", "#a5c8e2"] },
+      { name: "Emerald cosmos", colors: ["#071914", "#0d2b20", "#144431", "#1f6044", "#31805b", "#59a47b", "#9ac9a8"] },
+      { name: "Rose nebula", colors: ["#200d1c", "#37132d", "#541c43", "#762957", "#9e3b70", "#c56691", "#e5a5bd"] },
+      { name: "Dusk amber", colors: ["#1d1108", "#321b0b", "#4d2a0e", "#704016", "#965b20", "#bd813c", "#e2b875"] },
+      { name: "Arctic blue", colors: ["#08151c", "#102631", "#193b4b", "#26566d", "#36758e", "#5b9bb0", "#a4ced8"] },
+      { name: "Indigo night", colors: ["#0e1023", "#191b3b", "#25295a", "#363b7a", "#50569b", "#777db7", "#b0b5d6"] },
+      { name: "Copper space", colors: ["#1b0e0b", "#311610", "#4c2117", "#6c3020", "#91452c", "#b96a48", "#dda88a"] },
+      { name: "Turquoise night", colors: ["#071719", "#0b292c", "#104044", "#175d62", "#258087", "#4ba9af", "#9bd4d3"] },
+      { name: "Cosmic crimson", colors: ["#1d090e", "#350d17", "#511323", "#741a31", "#9d2944", "#c64a62", "#e993a0"] },
+      { name: "Mint stardust", colors: ["#091812", "#10291d", "#19432e", "#286044", "#3d805d", "#69a77f", "#aad1b0"] },
+      { name: "Lavender night", colors: ["#171020", "#281936", "#3c2751", "#55386e", "#73518c", "#9878ad", "#c7afd2"] },
+      { name: "Golden nebula", colors: ["#1c1406", "#33240a", "#50380d", "#735115", "#987122", "#bd963f", "#e4c77e"] },
+      { name: "Sapphire deep", colors: ["#080e20", "#0e1938", "#172753", "#233a75", "#34549a", "#5e7db8", "#a4bad8"] },
+      { name: "Plum galaxy", colors: ["#190b1d", "#2d1236", "#451b52", "#61266f", "#80358d", "#a95bb0", "#d09bd1"] },
+      { name: "Jade expanse", colors: ["#081710", "#102718", "#194022", "#285c30", "#3d7b40", "#6ba45b", "#acd28d"] },
+      { name: "Scarlet void", colors: ["#1b0808", "#330d0d", "#501414", "#741d1d", "#9b2c2c", "#c24c4c", "#e68a8a"] },
+      { name: "Teal depths", colors: ["#061718", "#0b292b", "#104044", "#185e62", "#278085", "#50a8aa", "#9bd2d0"] },
+      { name: "Orchid cosmos", colors: ["#190b20", "#2d1239", "#461b58", "#642777", "#873b98", "#ae65b8", "#d5a0d8"] },
+      { name: "Silver moon", colors: ["#11151d", "#202936", "#354352", "#506274", "#71889a", "#9eb2c0", "#d3dce2"] },
+      { name: "Cobalt dream", colors: ["#080f20", "#101d3c", "#1b315f", "#294a87", "#3c68ae", "#6b94cc", "#aec8e7"] },
+      { name: "Magenta haze", colors: ["#1d0918", "#350e2b", "#531644", "#76205e", "#9f337b", "#c85c9d", "#e9a3c8"] },
+      { name: "Olive starlight", colors: ["#141608", "#26290e", "#3e4217", "#5d6324", "#7f8738", "#a7af60", "#d0d59a"] },
+      { name: "Periwinkle sky", colors: ["#111329", "#1d2147", "#2d3470", "#434d98", "#626fb7", "#8e9ad0", "#c2c9e7"] }
+    ];
+
+    const robeStyles = [
+      "Classic robe",
+      "Split mantle",
+      "Layered tunic",
+      "High-collar robe",
+      "Shoulder cape",
+      "Wide-sleeve robe",
+      "Crossed sash",
+      "Star-panel robe",
+      "Traveling cloak",
+      "Ceremonial robe",
+      "Asymmetric mantle",
+      "Hooded mantle",
+      "Double-breasted robe",
+      "Belted robe",
+      "Long tabard",
+      "Trimmed robe",
+      "Scholar's coat",
+      "Flowing over-robe",
+      "Moonlit vestments",
+      "Royal mantle"
+    ];
+
+    const eyewearStyles = [
+      "Star shades",
+      "Round spectacles",
+      "Arcane visor",
+      "Cyber goggles",
+      "Moon lenses",
+      "Crystal frames",
+      "Solar visor"
+    ];
+
+    const staffStyles = [
+      "Crystal staff",
+      "Crescent staff",
+      "Starlight rod",
+      "Branch staff",
+      "Trident staff",
+      "Orb staff",
+      "Lantern staff"
+    ];
+
+    let scene = null;
+    let animationFrame = 0;
+    let startTime = 0;
+    let lastDrawTime = 0;
+
+    function createRandom(seed) {
+      let state = seed >>> 0;
+
+      return function random() {
+        state += 0x6D2B79F5;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randomSeed() {
+      const values = new Uint32Array(1);
+
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(values);
+        return values[0];
+      }
+
+      return Math.floor(Math.random() * 4294967296) >>> 0;
+    }
+
+    function hashText(text) {
+      let hash = 2166136261;
+
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      return hash >>> 0;
+    }
+
+    function pick(random, items) {
+      return items[Math.floor(random() * items.length)];
+    }
+
+    function createScene(seed) {
+      const random = createRandom(seed);
+
+      // 60% chance of no eyewear; the remaining 40% is shared by seven styles.
+      const eyewearRoll = random();
+      let eyewearStyle = 0;
+
+      if (eyewearRoll >= 0.60) {
+        eyewearStyle = 1 + Math.floor(
+          ((eyewearRoll - 0.60) / 0.40) * eyewearStyles.length
+        );
+        eyewearStyle = Math.min(eyewearStyles.length, eyewearStyle);
+      }
+
+      return {
+        seed,
+        wizardPalette: pick(random, wizardPalettes),
+        spacePalette: pick(random, spacePalettes),
+        robeStyle: Math.floor(random() * robeStyles.length),
+        hatStyle: Math.floor(random() * 3),
+        hatDecoration: Math.floor(random() * 4),
+        beardStyle: Math.floor(random() * 6),
+        eyewearStyle,
+        staffStyle: Math.floor(random() * staffStyles.length),
+        eyeColor: pick(random, ["#78e6ff", "#a7ffb0", "#ffd86b", "#ff8ed1"]),
+        staffSide: random() < .5 ? -1 : 1,
+        phase: random() * Math.PI * 2,
+        stars: Array.from({ length: 38 }, () => ({
+          x: Math.floor(random() * BG_SIZE),
+          y: Math.floor(random() * BG_SIZE),
+          size: random() < .15 ? 2 : 1,
+          color: pick(random, ["#fff0c1", "#e8ddff", "#b9d8ed", "#f4c9df"]),
+          phase: random() * Math.PI * 2,
+          twinkleSpeed: .7 + random() * 1.5
+        })),
+        moonX: 7 + Math.floor(random() * 54),
+        moonY: 7 + Math.floor(random() * 42),
+        moonSize: 3 + Math.floor(random() * 2),
+        moonVisible: random() > .28
+      };
+    }
+
+    function rect(x, y, width, height, color) {
+      wizardContext.fillStyle = color;
+      wizardContext.fillRect(x, y, width, height);
+    }
+
+    function getEyewearName(style) {
+      return style === 0 ? "No eyewear" : eyewearStyles[style - 1];
+    }
+
+    function generateWizard(seed = randomSeed()) {
+      stopAnimation();
+      scene = createScene(seed);
+      drawWizard();
+
+      statusText.textContent =
+        `Seed ${seed} · ${robeStyles[scene.robeStyle]} · ${scene.spacePalette.name} · ${getEyewearName(scene.eyewearStyle)} · ${staffStyles[scene.staffStyle]}`;
+
+      seedInput.value = String(seed);
+
+      startTime = performance.now();
+      drawPixelBackground(0);
+
+      if (!reducedMotion.matches && !document.hidden) {
+        animationFrame = requestAnimationFrame(animateBackground);
+      }
+    }
+
+    function stopAnimation() {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+    }
+
+    function animateBackground(time) {
+      if (!scene || document.hidden || reducedMotion.matches) {
+        animationFrame = 0;
+        return;
+      }
+
+      if (time - lastDrawTime >= 45) {
+        drawPixelBackground(time - startTime);
+        lastDrawTime = time;
+      }
+
+      animationFrame = requestAnimationFrame(animateBackground);
+    }
+
+    function drawPixelBackground(elapsed) {
+      const colors = scene.spacePalette.colors;
+      const phase = scene.phase + elapsed * 0.00018;
+
+      backgroundContext.clearRect(0, 0, BG_SIZE, BG_SIZE);
+      backgroundContext.imageSmoothingEnabled = false;
+
+      for (let y = 0; y < BG_SIZE; y += BG_PIXEL) {
+        for (let x = 0; x < BG_SIZE; x += BG_PIXEL) {
+          const waveA = Math.sin(x * 0.075 + phase);
+          const waveB = Math.cos(y * 0.068 - phase * 0.78);
+          const waveC = Math.sin((x + y) * 0.038 + phase * 0.48);
+          const blend = (waveA + waveB + waveC + 3) / 6;
+          const colorIndex = Math.min(
+            colors.length - 1,
+            Math.floor(blend * colors.length)
+          );
+
+          backgroundContext.fillStyle = colors[colorIndex];
+          backgroundContext.fillRect(x, y, BG_PIXEL, BG_PIXEL);
+        }
+      }
+
+      drawStars(elapsed);
+
+      if (scene.moonVisible) {
+        drawPixelMoon(
+          scene.moonX,
+          scene.moonY,
+          scene.moonSize,
+          colors[colors.length - 1],
+          colors[colors.length - 2]
+        );
+      }
+    }
+
+    function drawStars(elapsed) {
+      for (const star of scene.stars) {
+        const twinkle = Math.sin(elapsed * 0.002 * star.twinkleSpeed + star.phase);
+        if (twinkle < -0.35) continue;
+
+        backgroundContext.fillStyle = star.color;
+        backgroundContext.fillRect(star.x, star.y, star.size, star.size);
+      }
+    }
+
+    function drawPixelMoon(x, y, size, color, shade) {
+      const rows = [
+        "0011100",
+        "0111110",
+        "1111111",
+        "1111111",
+        "1111111",
+        "0111110",
+        "0011100"
+      ];
+
+      for (let row = 0; row < rows.length; row++) {
+        for (let col = 0; col < rows[row].length; col++) {
+          if (rows[row][col] !== "1") continue;
+
+          const pixelColor = col > 4 || (row > 4 && col > 2) ? shade : color;
+          backgroundContext.fillStyle = pixelColor;
+          backgroundContext.fillRect(x + col * size, y + row * size, size, size);
+        }
+      }
+
+      backgroundContext.fillStyle = shade;
+      backgroundContext.fillRect(x + size * 2, y + size * 2, size, size);
+      backgroundContext.fillRect(x + size * 4, y + size * 4, size, size);
+    }
+
+    function drawWizard() {
+      const p = scene.wizardPalette;
+      wizardContext.clearRect(0, 0, SIZE, SIZE);
+
+      drawRobe(p);
+
+      // Neck and face
+      rect(280, 344, 80, 88, p.skin);
+      rect(240, 224, 160, 152, p.skin);
+      rect(224, 272, 24, 56, p.skin);
+      rect(392, 272, 24, 56, p.skin);
+
+      // Hair
+      rect(232, 216, 32, 120, p.hair);
+      rect(376, 216, 32, 120, p.hair);
+
+      // Face details
+      rect(264, 280, 32, 16, "#241d2c");
+      rect(344, 280, 32, 16, "#241d2c");
+      rect(272, 280, 16, 16, scene.eyeColor);
+      rect(352, 280, 16, 16, scene.eyeColor);
+      rect(264, 264, 40, 8, p.hair);
+      rect(344, 264, 40, 8, p.hair);
+      rect(312, 296, 16, 32, "#d49376");
+      rect(296, 344, 48, 8, "#9b4d55");
+
+      drawBeard(p);
+      drawHat(p);
+
+      if (scene.eyewearStyle !== 0) {
+        drawEyewear(p);
+      }
+
+      drawStaff(p);
+
+      // Robe clasp, drawn last so it sits on top of the robe.
+      rect(296, 432, 48, 48, p.trim);
+      rect(312, 440, 16, 32, p.glow);
+    }
+
+    function drawRobe(p) {
+      // Shared silhouette gives all 20 designs a consistent portrait shape.
+      rect(176, 420, 288, 150, p.robeDark);
+      rect(192, 404, 256, 166, p.robe);
+      rect(216, 420, 208, 150, p.robeLight);
+      rect(240, 436, 160, 134, p.robe);
+      rect(304, 420, 32, 150, p.trim);
+
+      switch (scene.robeStyle) {
+        case 0: // Classic robe
+          rect(216, 420, 24, 150, p.robeDark);
+          rect(400, 420, 24, 150, p.robeDark);
+          break;
+
+        case 1: // Split mantle
+          rect(216, 420, 80, 150, p.robeDark);
+          rect(344, 420, 80, 150, p.robeDark);
+          rect(296, 420, 48, 150, p.robeLight);
+          break;
+
+        case 2: // Layered tunic
+          rect(224, 404, 192, 32, p.robeDark);
+          rect(240, 436, 160, 24, p.robeLight);
+          rect(256, 460, 128, 110, p.robe);
+          break;
+
+        case 3: // High-collar robe
+          rect(264, 392, 112, 40, p.robeDark);
+          rect(280, 392, 80, 32, p.robeLight);
+          rect(296, 408, 48, 24, p.trim);
+          break;
+
+        case 4: // Shoulder cape
+          rect(184, 404, 96, 64, p.robeDark);
+          rect(360, 404, 96, 64, p.robeDark);
+          rect(200, 412, 80, 40, p.robeLight);
+          rect(360, 412, 80, 40, p.robeLight);
+          break;
+
+        case 5: // Wide-sleeve robe
+          rect(176, 420, 64, 88, p.robeLight);
+          rect(400, 420, 64, 88, p.robeLight);
+          rect(184, 492, 48, 32, p.robeDark);
+          rect(408, 492, 48, 32, p.robeDark);
+          break;
+
+        case 6: // Crossed sash
+          rect(224, 420, 40, 32, p.trim);
+          rect(264, 452, 40, 32, p.trim);
+          rect(336, 420, 40, 32, p.trim);
+          rect(376, 452, 40, 32, p.trim);
+          rect(304, 420, 32, 150, p.robeDark);
+          break;
+
+        case 7: // Star-panel robe
+          rect(240, 420, 160, 150, p.robeDark);
+          rect(256, 436, 128, 134, p.robe);
+          rect(280, 456, 16, 16, p.trim);
+          rect(344, 488, 16, 16, p.trim);
+          rect(280, 528, 16, 16, p.trim);
+          break;
+
+        case 8: // Traveling cloak
+          rect(192, 404, 48, 166, p.robeDark);
+          rect(400, 404, 48, 166, p.robeDark);
+          rect(208, 420, 32, 120, p.robeLight);
+          rect(400, 420, 32, 120, p.robeLight);
+          rect(288, 420, 64, 150, p.robeDark);
+          break;
+
+        case 9: // Ceremonial robe
+          rect(208, 404, 224, 24, p.trim);
+          rect(224, 428, 192, 16, p.robeDark);
+          rect(288, 444, 64, 126, p.robeLight);
+          rect(304, 444, 32, 126, p.trim);
+          break;
+
+        case 10: // Asymmetric mantle
+          rect(208, 404, 112, 96, p.robeLight);
+          rect(320, 404, 112, 48, p.robeDark);
+          rect(208, 484, 64, 86, p.robeDark);
+          rect(368, 444, 64, 126, p.robeLight);
+          break;
+
+        case 11: // Hooded mantle
+          rect(200, 404, 56, 166, p.robeDark);
+          rect(384, 404, 56, 166, p.robeDark);
+          rect(216, 420, 40, 120, p.robeLight);
+          rect(384, 420, 40, 120, p.robeLight);
+          rect(280, 404, 80, 28, p.hatDark);
+          break;
+
+        case 12: // Double-breasted robe
+          rect(240, 420, 160, 150, p.robeDark);
+          rect(256, 420, 128, 150, p.robe);
+          rect(280, 440, 16, 16, p.trim);
+          rect(344, 440, 16, 16, p.trim);
+          rect(280, 480, 16, 16, p.trim);
+          rect(344, 480, 16, 16, p.trim);
+          break;
+
+        case 13: // Belted robe
+          rect(192, 452, 256, 24, p.robeDark);
+          rect(208, 452, 224, 16, p.trim);
+          rect(296, 444, 48, 32, p.glow);
+          break;
+
+        case 14: // Long tabard
+          rect(256, 420, 128, 150, p.robeDark);
+          rect(272, 420, 96, 150, p.robeLight);
+          rect(288, 436, 64, 134, p.robe);
+          rect(304, 436, 32, 134, p.trim);
+          break;
+
+        case 15: // Trimmed robe
+          rect(192, 404, 24, 166, p.trim);
+          rect(424, 404, 24, 166, p.trim);
+          rect(216, 548, 208, 22, p.trim);
+          rect(240, 420, 16, 128, p.robeDark);
+          rect(384, 420, 16, 128, p.robeDark);
+          break;
+
+        case 16: // Scholar's coat
+          rect(208, 404, 64, 166, p.robeDark);
+          rect(368, 404, 64, 166, p.robeDark);
+          rect(272, 420, 96, 150, p.robeLight);
+          rect(296, 420, 48, 150, p.robe);
+          rect(280, 420, 16, 72, p.trim);
+          rect(344, 420, 16, 72, p.trim);
+          break;
+
+        case 17: // Flowing over-robe
+          rect(184, 404, 48, 166, p.robeDark);
+          rect(408, 404, 48, 166, p.robeDark);
+          rect(200, 420, 32, 134, p.robeLight);
+          rect(408, 420, 32, 134, p.robeLight);
+          rect(248, 436, 144, 134, p.robe);
+          break;
+
+        case 18: // Moonlit vestments
+          rect(224, 420, 192, 150, p.robeDark);
+          rect(240, 420, 160, 150, p.robe);
+          rect(256, 436, 128, 134, p.robeLight);
+          rect(272, 452, 16, 16, p.trim);
+          rect(352, 452, 16, 16, p.trim);
+          rect(312, 484, 16, 16, p.trim);
+          break;
+
+        case 19: // Royal mantle
+          rect(192, 404, 64, 166, p.robeDark);
+          rect(384, 404, 64, 166, p.robeDark);
+          rect(208, 412, 48, 48, p.trim);
+          rect(384, 412, 48, 48, p.trim);
+          rect(240, 420, 160, 150, p.robeLight);
+          rect(288, 420, 64, 150, p.robe);
+          rect(304, 420, 32, 150, p.trim);
+          break;
+      }
+    }
+
+    function drawHat(p) {
+      if (scene.hatStyle === 0) drawPointedHat(p);
+      else if (scene.hatStyle === 1) drawWideHat(p);
+      else drawBentHat(p);
+
+      drawHatDecoration(p);
+    }
+
+    function drawPointedHat(p) {
+      rect(280, 64, 80, 24, p.hatDark);
+      rect(272, 88, 96, 24, p.hatDark);
+      rect(264, 112, 112, 24, p.hatDark);
+      rect(256, 136, 128, 24, p.hatDark);
+      rect(248, 160, 144, 24, p.hatDark);
+      rect(240, 184, 160, 32, p.hatDark);
+
+      rect(288, 72, 56, 16, p.hat);
+      rect(280, 88, 72, 24, p.hat);
+      rect(272, 112, 88, 24, p.hat);
+      rect(264, 136, 112, 24, p.hat);
+      rect(256, 160, 128, 24, p.hat);
+      rect(248, 184, 144, 24, p.hat);
+      rect(248, 208, 144, 16, p.hat);
+
+      rect(288, 88, 16, 72, p.hatLight);
+      rect(272, 160, 24, 24, p.hatLight);
+      rect(328, 88, 16, 72, p.hatDark);
+      rect(304, 184, 16, 24, p.hatDark);
+
+      rect(216, 216, 208, 24, p.hatDark);
+      rect(224, 216, 192, 16, p.hat);
+      rect(232, 232, 176, 16, p.trim);
+      rect(248, 248, 144, 8, p.hatDark);
+    }
+
+    function drawWideHat(p) {
+      rect(272, 88, 96, 24, p.hatDark);
+      rect(264, 112, 112, 48, p.hatDark);
+      rect(248, 160, 144, 48, p.hatDark);
+
+      rect(280, 88, 80, 24, p.hat);
+      rect(272, 112, 96, 48, p.hat);
+      rect(264, 160, 112, 40, p.hat);
+      rect(256, 200, 128, 24, p.hat);
+
+      rect(280, 112, 16, 72, p.hatLight);
+      rect(304, 120, 8, 56, p.hatDark);
+      rect(336, 112, 16, 72, p.hatDark);
+      rect(272, 184, 24, 16, p.hatLight);
+
+      rect(208, 208, 224, 32, p.hatDark);
+      rect(216, 208, 208, 24, p.hat);
+      rect(232, 232, 176, 16, p.trim);
+      rect(248, 248, 144, 8, p.hatDark);
+    }
+
+    function drawBentHat(p) {
+      rect(280, 56, 72, 24, p.hatDark);
+      rect(304, 80, 72, 24, p.hatDark);
+      rect(288, 104, 96, 24, p.hatDark);
+      rect(272, 128, 112, 32, p.hatDark);
+      rect(256, 160, 128, 40, p.hatDark);
+      rect(248, 200, 144, 24, p.hatDark);
+
+      rect(288, 64, 56, 16, p.hat);
+      rect(312, 80, 56, 16, p.hat);
+      rect(296, 104, 72, 24, p.hat);
+      rect(280, 128, 88, 24, p.hat);
+      rect(264, 152, 112, 32, p.hat);
+      rect(256, 184, 128, 24, p.hat);
+      rect(256, 208, 128, 16, p.hat);
+
+      rect(336, 64, 16, 16, p.hatLight);
+      rect(352, 80, 16, 16, p.hatLight);
+      rect(344, 104, 16, 40, p.hatDark);
+      rect(280, 152, 24, 24, p.hatLight);
+
+      rect(216, 216, 208, 24, p.hatDark);
+      rect(224, 216, 192, 16, p.hat);
+      rect(232, 232, 176, 16, p.trim);
+      rect(248, 248, 144, 8, p.hatDark);
+    }
+
+    function drawHatDecoration(p) {
+      const decoration = scene.hatDecoration;
+
+      if (decoration === 0) {
+        rect(304, 136, 32, 8, p.trim);
+        rect(296, 144, 40, 8, p.trim);
+        rect(296, 152, 16, 16, p.trim);
+        rect(304, 168, 24, 8, p.trim);
+        rect(328, 152, 8, 16, p.hat);
+        rect(320, 160, 8, 8, p.hat);
+      } else if (decoration === 1) {
+        rect(312, 128, 16, 40, p.trim);
+        rect(300, 140, 40, 16, p.trim);
+        rect(304, 136, 8, 8, p.trim);
+        rect(328, 136, 8, 8, p.trim);
+        rect(304, 152, 8, 8, p.trim);
+        rect(328, 152, 8, 8, p.trim);
+        rect(312, 144, 16, 8, p.hatLight);
+      } else if (decoration === 2) {
+        rect(336, 128, 16, 16, p.trim);
+        rect(344, 112, 24, 16, p.trim);
+        rect(360, 96, 24, 16, p.trim);
+        rect(376, 80, 16, 16, p.trim);
+        rect(352, 120, 8, 40, p.hatLight);
+        rect(344, 136, 8, 16, p.hatLight);
+        rect(360, 112, 8, 16, p.hatLight);
+        rect(368, 96, 8, 16, p.hatLight);
+      } else {
+        rect(288, 224, 64, 8, p.hatDark);
+        rect(296, 224, 48, 8, p.trim);
+        rect(304, 216, 32, 8, p.trim);
+        rect(312, 232, 16, 8, p.trim);
+      }
+    }
+
+    function drawBeard(p) {
+      const styles = [
+        [[256, 328, 128, 24], [264, 352, 112, 16], [280, 368, 80, 16]],
+        [[248, 328, 144, 24], [248, 352, 144, 24], [264, 376, 112, 16]],
+        [[248, 328, 144, 24], [256, 352, 128, 24], [272, 376, 96, 24], [288, 400, 64, 24]],
+        [[248, 328, 144, 24], [256, 352, 128, 24], [264, 376, 112, 24], [280, 400, 80, 24]],
+        [[240, 328, 160, 24], [240, 352, 160, 24], [256, 376, 128, 24], [264, 400, 112, 24]],
+        [[248, 328, 144, 24], [240, 352, 160, 24], [256, 376, 128, 24], [272, 400, 96, 24]]
+      ];
+
+      wizardContext.save();
+      wizardContext.beginPath();
+      wizardContext.rect(0, 0, SIZE, BUCKLE_TOP);
+      wizardContext.clip();
+
+      for (const [x, y, width, height] of styles[scene.beardStyle]) {
+        rect(x, y, width, height, p.beard);
+      }
+
+      wizardContext.restore();
+    }
+
+    function drawEyewear(p) {
+      const frame = p.trim;
+      const lens = scene.eyeColor;
+      const darkLens = "#182238";
+
+      switch (scene.eyewearStyle) {
+        case 1: // Star shades
+          rect(248, 272, 64, 40, frame);
+          rect(328, 272, 64, 40, frame);
+          rect(256, 280, 48, 24, darkLens);
+          rect(336, 280, 48, 24, darkLens);
+          rect(304, 280, 32, 8, frame);
+          rect(264, 280, 16, 8, lens);
+          rect(344, 280, 16, 8, lens);
+          rect(232, 280, 16, 8, frame);
+          rect(392, 280, 16, 8, frame);
+          break;
+
+        case 2: // Round spectacles
+          rect(256, 272, 56, 8, frame);
+          rect(248, 280, 8, 32, frame);
+          rect(256, 312, 56, 8, frame);
+          rect(304, 280, 8, 32, frame);
+          rect(328, 272, 56, 8, frame);
+          rect(320, 280, 8, 32, frame);
+          rect(328, 312, 56, 8, frame);
+          rect(376, 280, 8, 32, frame);
+          rect(312, 288, 16, 8, frame);
+          rect(264, 280, 40, 24, "#29334a");
+          rect(336, 280, 40, 24, "#29334a");
+          rect(272, 280, 16, 8, lens);
+          rect(344, 280, 16, 8, lens);
+          break;
+
+        case 3: // Arcane visor
+          rect(240, 272, 160, 8, frame);
+          rect(232, 280, 176, 24, frame);
+          rect(248, 304, 144, 8, frame);
+          rect(248, 280, 144, 16, "#203450");
+          rect(264, 280, 32, 8, lens);
+          rect(344, 280, 32, 8, lens);
+          rect(304, 280, 32, 8, p.glow);
+          rect(224, 280, 8, 8, frame);
+          rect(408, 280, 8, 8, frame);
+          break;
+
+        case 4: // Cyber goggles
+          rect(248, 264, 64, 8, p.hatDark);
+          rect(248, 272, 64, 40, frame);
+          rect(328, 272, 64, 40, frame);
+          rect(256, 280, 48, 24, "#163744");
+          rect(336, 280, 48, 24, "#163744");
+          rect(264, 280, 24, 8, lens);
+          rect(344, 280, 24, 8, lens);
+          rect(304, 280, 32, 8, p.hatDark);
+          rect(256, 304, 16, 8, p.glow);
+          rect(368, 304, 16, 8, p.glow);
+          break;
+
+        case 5: // Moon lenses
+          rect(256, 272, 56, 8, p.hatDark);
+          rect(248, 280, 8, 24, p.hatDark);
+          rect(256, 304, 56, 8, p.hatDark);
+          rect(304, 280, 8, 24, p.hatDark);
+          rect(328, 272, 56, 8, p.hatDark);
+          rect(320, 280, 8, 24, p.hatDark);
+          rect(328, 304, 56, 8, p.hatDark);
+          rect(376, 280, 8, 24, p.hatDark);
+          rect(256, 280, 48, 24, "#3d3266");
+          rect(328, 280, 48, 24, "#3d3266");
+          rect(264, 280, 16, 8, "#fff0a8");
+          rect(336, 280, 16, 8, "#fff0a8");
+          rect(304, 288, 24, 8, frame);
+          break;
+
+        case 6: // Crystal frames
+          rect(256, 272, 56, 8, frame);
+          rect(248, 280, 8, 24, frame);
+          rect(256, 304, 56, 8, frame);
+          rect(304, 280, 8, 24, frame);
+          rect(328, 272, 56, 8, frame);
+          rect(320, 280, 8, 24, frame);
+          rect(328, 304, 56, 8, frame);
+          rect(376, 280, 8, 24, frame);
+          rect(264, 280, 40, 24, p.glow);
+          rect(336, 280, 40, 24, p.glow);
+          rect(272, 280, 16, 8, "#ffffff");
+          rect(344, 280, 16, 8, "#ffffff");
+          rect(304, 288, 24, 8, frame);
+          break;
+
+        case 7: // Solar visor
+          rect(240, 272, 160, 8, p.hatDark);
+          rect(232, 280, 176, 24, p.trim);
+          rect(248, 304, 144, 8, p.hatDark);
+          rect(248, 280, 144, 16, "#7a392f");
+          rect(264, 280, 32, 8, "#ffd16c");
+          rect(344, 280, 32, 8, "#ffd16c");
+          rect(304, 280, 32, 8, "#fff0a8");
+          rect(224, 280, 8, 8, p.trim);
+          rect(408, 280, 8, 8, p.trim);
+          break;
+      }
+    }
+
+    function drawStaff(p) {
+      const centerX = 320 + scene.staffSide * 184;
+      const left = centerX - 8;
+      const top = 200;
+
+      // Staff shaft
+      rect(left, 264, 16, 256, "#8b5d3b");
+      rect(left - 8, 272, 32, 16, "#bb8750");
+      rect(left - 8, 432, 32, 16, p.trim);
+
+      switch (scene.staffStyle) {
+        case 0: // Crystal staff
+          drawCrystalTop(left, p);
+          break;
+
+        case 1: // Crescent staff
+          rect(left - 8, top, 32, 8, p.trim);
+          rect(left - 24, top + 8, 16, 8, p.trim);
+          rect(left - 32, top + 16, 16, 32, p.trim);
+          rect(left - 24, top + 48, 16, 8, p.trim);
+          rect(left - 8, top + 56, 32, 8, p.trim);
+          rect(left + 16, top + 48, 8, 8, p.trim);
+          rect(left + 16, top + 8, 8, 16, p.trim);
+          rect(left - 8, top + 16, 16, 8, p.glow);
+          rect(left - 8, top + 40, 16, 8, p.glow);
+          rect(left + 8, top + 24, 8, 16, p.hatDark);
+          break;
+
+        case 2: // Starlight rod
+          rect(left - 16, top + 16, 48, 32, p.crystalShade);
+          rect(left - 8, top + 8, 32, 48, p.glow);
+          rect(left, top, 16, 64, p.trim);
+          rect(left - 24, top + 24, 64, 16, p.trim);
+          rect(left - 8, top + 24, 16, 16, "#ffffff");
+          rect(left + 8, top + 32, 16, 8, "#ffffff");
+          break;
+
+        case 3: // Branch staff
+          rect(left - 8, top + 32, 32, 16, "#6d9b55");
+          rect(left - 24, top + 16, 16, 24, "#6d9b55");
+          rect(left + 16, top + 8, 16, 24, "#6d9b55");
+          rect(left - 32, top + 8, 16, 16, "#9fca6a");
+          rect(left + 24, top, 16, 16, "#9fca6a");
+          rect(left - 8, top + 16, 16, 16, p.glow);
+          rect(left, top + 8, 16, 16, "#d7fca0");
+          break;
+
+        case 4: // Trident staff
+          rect(left - 24, top + 8, 16, 32, p.trim);
+          rect(left, top, 16, 40, p.trim);
+          rect(left + 24, top + 8, 16, 32, p.trim);
+          rect(left - 16, top + 32, 16, 16, p.crystalShade);
+          rect(left + 8, top + 24, 16, 24, p.crystalShade);
+          rect(left + 32, top + 32, 16, 16, p.crystalShade);
+          rect(left - 8, top + 40, 32, 16, p.trim);
+          rect(left, top + 16, 16, 16, p.glow);
+          break;
+
+        case 5: // Orb staff
+          rect(left - 16, top + 16, 48, 40, p.crystalShade);
+          rect(left - 8, top + 8, 32, 48, p.trim);
+          rect(left, top, 16, 48, p.glow);
+          rect(left - 8, top + 16, 32, 24, "#b8f5ff");
+          rect(left, top + 16, 8, 8, "#ffffff");
+          rect(left - 24, top + 48, 64, 8, p.trim);
+          break;
+
+        case 6: // Lantern staff
+          rect(left - 16, top + 8, 48, 8, p.trim);
+          rect(left - 24, top + 16, 64, 40, p.hatDark);
+          rect(left - 16, top + 24, 48, 24, p.trim);
+          rect(left - 8, top + 24, 32, 24, p.glow);
+          rect(left, top + 24, 16, 16, "#fff0a8");
+          rect(left - 8, top, 32, 8, p.trim);
+          rect(left - 8, top + 56, 32, 8, p.trim);
+          rect(left - 8, top + 64, 32, 8, p.hatDark);
+          break;
+      }
+    }
+
+    function drawCrystalTop(left, p) {
+      rect(left, 200, 16, 8, p.crystalShade);
+      rect(left - 8, 208, 32, 16, p.crystalShade);
+      rect(left - 16, 224, 48, 32, p.crystalShade);
+      rect(left - 8, 256, 32, 16, p.crystalShade);
+      rect(left, 272, 16, 8, p.crystalShade);
+
+      rect(left, 208, 16, 8, p.glow);
+      rect(left - 8, 216, 32, 16, p.glow);
+      rect(left - 8, 232, 32, 16, p.glow);
+      rect(left, 248, 16, 16, p.glow);
+
+      rect(left - 8, 224, 8, 24, "#ffffff");
+      rect(left, 216, 8, 8, "#ffffff");
+      rect(left + 8, 232, 8, 24, p.crystalShade);
+      rect(left, 256, 8, 8, p.crystalShade);
+    }
+
+    function downloadPNG() {
+      if (!scene) return;
+
+      const output = document.createElement("canvas");
+      output.width = SIZE;
+      output.height = SIZE;
+
+      const context = output.getContext("2d");
+      context.imageSmoothingEnabled = false;
+
+      drawPixelBackground(performance.now() - startTime);
+      context.drawImage(backgroundCanvas, 0, 0, SIZE, SIZE);
+      context.drawImage(wizardCanvas, 0, 0);
+
+      const link = document.createElement("a");
+      link.download = `cosmic-wizard-${scene.seed}.png`;
+      link.href = output.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("generate").addEventListener("click", () => {
+      generateWizard();
+    });
+
+    document.getElementById("download").addEventListener("click", downloadPNG);
+
+    document.getElementById("seedForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const text = seedInput.value.trim();
+
+      if (!text) {
+        statusText.textContent = "Enter a seed first.";
+        seedInput.focus();
+        return;
+      }
+
+      const seed = /^\d+$/.test(text)
+        ? Number(text) >>> 0
+        : hashText(text);
+
+      generateWizard(seed);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else if (scene && !reducedMotion.matches) {
+        startTime = performance.now();
+        animationFrame = requestAnimationFrame(animateBackground);
+      }
+    });
+
+    reducedMotion.addEventListener?.("change", event => {
+      if (event.matches) {
+        stopAnimation();
+        drawPixelBackground(0);
+      } else if (scene && !document.hidden) {
+        startTime = performance.now();
+        animationFrame = requestAnimationFrame(animateBackground);
+      }
+    });
+
+    generateWizard();
+  </script>
+</body>
+</html>
