@@ -420,8 +420,8 @@
     "use strict";
 
     const ART_SIZE = 160;
+    const PORTRAIT_DOWNLOAD_SCALE = 8;
     const BG_SIZE = 80;
-    const BG_PIXEL = 4;
     const BANNER_WIDTH = 1500;
     const BANNER_HEIGHT = 500;
 
@@ -538,17 +538,13 @@
     let animationFrame = 0;
     let startTime = 0;
     let lastDrawTime = 0;
-    let portraitScale = 1;
 
     function fitPortrait() {
       const available = Math.floor(
         Math.min(portraitStage.clientWidth, portraitStage.clientHeight)
       );
-
-      // Keep the display scale an integer. At very narrow sizes, the
-      // canvas stays at native size and is clipped rather than distorted.
-      portraitScale = Math.max(1, Math.floor(available / ART_SIZE));
-      const displaySize = ART_SIZE * portraitScale;
+      const scale = Math.max(1, Math.floor(available / ART_SIZE));
+      const displaySize = ART_SIZE * scale;
 
       portraitCanvas.style.width = displaySize + "px";
       portraitCanvas.style.height = displaySize + "px";
@@ -642,8 +638,8 @@
       };
     }
 
-    // All original coordinates are on an 8-unit grid, which maps exactly
-    // to whole pixels on the 160×160 canvas. Convert coordinates here.
+    // The original artwork uses a 640-unit coordinate system.
+    // Dividing by four maps its 8-unit pixel grid onto whole canvas pixels.
     function rect(x, y, width, height, color) {
       const x1 = x / 4;
       const y1 = y / 4;
@@ -1451,11 +1447,29 @@
     document.getElementById("download").addEventListener("click", function () {
       if (!scene) return;
 
+      const output = document.createElement("canvas");
+      output.width = ART_SIZE * PORTRAIT_DOWNLOAD_SCALE;
+      output.height = ART_SIZE * PORTRAIT_DOWNLOAD_SCALE;
+
+      const context = output.getContext("2d", { alpha: false });
+      if (!context) {
+        statusText.textContent = "Unable to create the PNG.";
+        return;
+      }
+
+      context.imageSmoothingEnabled = false;
+
+      // Render the latest portrait, then enlarge it by an exact integer scale.
       drawPortrait(performance.now() - startTime);
+      context.drawImage(
+        portraitCanvas,
+        0, 0, ART_SIZE, ART_SIZE,
+        0, 0, output.width, output.height
+      );
 
       downloadCanvasPNG(
-        portraitCanvas,
-        "cosmic-wizard-" + scene.seed + ".png",
+        output,
+        "cosmic-wizard-" + scene.seed + "-1280px.png",
         statusText
       );
     });
