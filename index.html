@@ -1135,28 +1135,51 @@
 
       const context = output.getContext("2d");
       if (!context) {
-        statusText.textContent = "Could not create the download image.";
+        statusText.textContent = "Unable to create the PNG.";
         return;
       }
 
-      context.imageSmoothingEnabled = false;
       drawPixelBackground(performance.now() - startTime);
+      context.imageSmoothingEnabled = false;
       context.drawImage(backgroundCanvas, 0, 0, SIZE, SIZE);
       context.drawImage(wizardCanvas, 0, 0);
 
-      const link = document.createElement("a");
-      link.download = `cosmic-wizard-${scene.seed}.png`;
-      link.href = output.toDataURL("image/png");
-      link.click();
+      if (!output.toBlob) {
+        statusText.textContent = "PNG export is not supported by this browser.";
+        return;
+      }
+
+      output.toBlob(function (blob) {
+        if (!blob) {
+          statusText.textContent = "PNG creation failed. Try another browser.";
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "cosmic-wizard-" + scene.seed + ".png";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 60000);
+
+        statusText.textContent =
+          "Download requested. Check your browser downloads.";
+      }, "image/png");
     }
 
-    document.getElementById("generate").addEventListener("click", () => {
+    document.getElementById("generate").addEventListener("click", function () {
       generateWizard();
     });
 
     document.getElementById("download").addEventListener("click", downloadPNG);
 
-    document.getElementById("seedForm").addEventListener("submit", event => {
+    document.getElementById("seedForm").addEventListener("submit", function (event) {
       event.preventDefault();
 
       const text = seedInput.value.trim();
@@ -1174,7 +1197,7 @@
       generateWizard(seed);
     });
 
-    document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         stopAnimation();
       } else if (scene && !reducedMotion.matches) {
