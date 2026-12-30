@@ -44,70 +44,40 @@
       outline-offset: 3px;
     }
 
-    .drop-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      width: min(100%, 760px);
-      margin: 0 auto clamp(12px, 2vh, 20px);
-      padding: 12px 16px;
-      border: 1px solid #8b72e8;
-      border-radius: 15px;
-      background:
-        radial-gradient(ellipse at 85% 10%, #a88cff45, transparent 45%),
-        linear-gradient(120deg, #29204d, #171827 72%);
-      color: var(--text);
-      text-decoration: none;
-      box-shadow: 0 12px 32px #0004;
-      transition: transform .16s ease, border-color .16s ease;
-    }
-
-    .drop-banner:hover {
-      transform: translateY(-2px);
-      border-color: #c2b3ff;
-    }
-
-    .drop-banner-copy { min-width: 0; }
-
-    .drop-banner-tag {
-      display: block;
-      margin-bottom: 3px;
-      color: #d1c6ff;
-      font-size: .66rem;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .drop-banner h2 {
-      margin: 0;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      letter-spacing: -.03em;
-    }
-
-    .drop-banner p {
-      margin: 3px 0 0;
-      color: #c2bfd4;
-      font-size: .78rem;
-      line-height: 1.35;
-    }
-
-    .drop-banner-cta {
-      flex: none;
+    .cashmint-indicator {
+      position: fixed;
+      z-index: 10;
+      top: 12px;
+      right: 14px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-width: 100px;
-      padding: 9px 15px;
-      border: 1px solid #b5a4ff;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #8069ed, #6750cf);
-      color: #fff;
-      font-size: .84rem;
-      font-weight: 800;
-      white-space: nowrap;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid #8b72e8;
+      border-radius: 999px;
+      background: #211d31ef;
+      color: #e9e2ff;
+      font-size: .72rem;
+      font-weight: 750;
+      text-decoration: none;
+      box-shadow: 0 5px 18px #0005;
+      backdrop-filter: blur(10px);
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .cashmint-indicator:hover {
+      transform: translateY(-1px);
+      border-color: #c2b3ff;
+      background: #30294a;
+    }
+
+    @media (max-width: 420px) {
+      .cashmint-indicator {
+        top: 8px;
+        right: 8px;
+        padding: 6px 8px;
+        font-size: .68rem;
+      }
     }
 
     .header {
@@ -432,17 +402,6 @@
     }
 
     @media (max-width: 420px) {
-      .drop-banner {
-        align-items: flex-start;
-        gap: 10px;
-        padding: 11px 12px;
-      }
-
-      .drop-banner-cta {
-        min-width: 82px;
-        padding: 8px 11px;
-      }
-
       .seed-panel,
       .handle-panel {
         grid-template-columns: 1fr;
@@ -464,7 +423,6 @@
 
     @media (max-height: 900px) and (min-width: 721px) {
       body { padding-top: 10px; padding-bottom: 10px; }
-      .drop-banner { margin-bottom: 10px; padding-top: 9px; padding-bottom: 9px; }
       .header { margin-bottom: 10px; }
       .studio { padding: 8px; }
       .section-title { margin-bottom: 6px; }
@@ -486,28 +444,22 @@
   </style>
 </head>
 <body>
-  <main>
-    <a
-      class="drop-banner"
-      href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Collect the limited Cosmic Wizards collectible drop on CashMint"
-    >
-      <div class="drop-banner-copy">
-        <span class="drop-banner-tag">✦ Limited drop on CashMint</span>
-        <h2>Cosmic Wizards are collectibles.</h2>
-      </div>
-      <span class="drop-banner-cta">
-        Collect <span aria-hidden="true">↗</span>
-      </span>
-    </a>
+  <a
+    class="cashmint-indicator"
+    href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Get on CashMint: view the Cosmic Wizards collectible drop"
+  >
+    Get on CashMint <span aria-hidden="true">↗</span>
+  </a>
 
+  <main>
     <header class="header">
       <div class="eyebrow">Pixel art creator</div>
       <h1>Cosmic Wizard Studio</h1>
       <p class="subtitle">
-        Create a wizard portrait and a matching Cosmic Wizards profile banner.
+        Create a wizard portrait and a matching profile banner.
       </p>
     </header>
 
