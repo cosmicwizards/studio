@@ -355,37 +355,48 @@
       text-align: right;
     }
 
+    /* Compact, matching footer buttons */
     .site-footer {
       display: flex;
       justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin: clamp(12px, 2vh, 20px) 0 4px;
     }
 
-    .x-follow {
+    .x-follow,
+    .cashmint-button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 38px;
-      padding: 8px 15px;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 12px;
       border: 1px solid #484064;
       border-radius: 999px;
       background: #211d31;
       color: #f5f2ff;
-      font-size: .82rem;
+      font-size: .76rem;
       font-weight: 750;
+      line-height: 1;
       text-decoration: none;
-      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+      white-space: nowrap;
+      transition:
+        background .16s ease,
+        border-color .16s ease,
+        transform .16s ease;
     }
 
-    .x-follow:hover {
+    .x-:hover,
+    .cashmint-button:hover {
       transform: translateY(-1px);
       border-color: #a08bff;
       background: #292943;
     }
 
     .x-mark {
-      font-size: 1rem;
+      font-size: .92rem;
       font-weight: 900;
       line-height: 1;
     }
@@ -604,31 +615,31 @@
       </section>
     </div>
 
-<footer class="site-footer">
-  <a
-    class="x-follow"
-    href="https://x.com/cosmic_wizards"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Follow"
-  >
-    <span class="x-mark" aria-hidden="true">𝕏</span>
-    Follow
-  </a>
+    <footer class="site-footer">
+      <a
+        class="x-"
+        href="https://x.com/cosmic_wizards"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Follow"
+      >
+        <span class="x-mark" aria-hidden="true">𝕏</span>
+        Follow
+      </a>
 
-  <a
-    class="cashmint-button"
-    href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="View Cosmic Wizards on CashMint"
-  >
-    CashMint <span aria-hidden="true">↗</span>
-  </a>
-</footer>
+      <a
+        class="cashmint-button"
+        href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="View Cosmic Wizards on CashMint"
+      >
+        CashMint <span aria-hidden="true">↗</span>
+      </a>
+    </footer>
 
     <section class="token-footer" aria-label="Cosmic Wizards CashToken information">
-      <p>CashToken ID</p>
+      <p>Cosmic Wizards CashToken ID</p>
       <a
         class="token-link"
         href="https://tokenexplorer.cash/?tokenId=b99c2d37acec8cd4d352262cb268656ee4879d5d3f024e58447f2080c9e6eb72"
@@ -861,8 +872,6 @@
       };
     }
 
-    // The artwork uses a 640-unit coordinate system.
-    // Dividing by four maps its 8-unit pixel grid onto whole canvas pixels.
     function rect(x, y, width, height, color) {
       const x1 = x / 4;
       const y1 = y / 4;
