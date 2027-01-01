@@ -1408,35 +1408,61 @@
       bannerContext.fillRect(x - half, y - half, half * 2, half * 2);
     }
 
+    /*
+     * iOS and some in-app browsers may ignore the download attribute.
+     * This attempts a normal download, then presents the PNG directly
+     * in the page so it can be saved through the browser's image menu.
+     */
     function downloadCanvasPNG(canvas, filename, statusElement) {
       if (!canvas.toBlob) {
         statusElement.textContent =
-          "PNG export is not supported by this browser.";
+          "PNG export isn't supported by this browser.";
         return;
       }
 
       canvas.toBlob(function (blob) {
         if (!blob) {
-          statusElement.textContent =
-            "PNG creation failed. Try another browser.";
+          statusElement.textContent = "PNG creation failed. Please try again.";
           return;
         }
 
-        const url = URL.createObjectURL(blob);
+        let url;
+
+        try {
+          url = URL.createObjectURL(blob);
+        } catch (error) {
+          statusElement.textContent = "Could not prepare the PNG for saving.";
+          return;
+        }
+
         const link = document.createElement("a");
         link.href = url;
         link.download = filename;
-        link.style.display = "none";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.style.position = "fixed";
+        link.style.left = "-9999px";
+        link.style.top = "0";
+
         document.body.appendChild(link);
-        link.click();
+
+        try {
+          link.click();
+          statusElement.textContent =
+            "Download requested. If it didn't start, use the opened image's Save Image option.";
+        } catch (error) {
+          window.location.href = url;
+          statusElement.textContent =
+            "Image opened. Use the browser's Save Image option.";
+        }
+
         link.remove();
 
-        setTimeout(function () {
+        // Keep the URL alive in case the browser opens the image instead
+        // of downloading it.
+        window.setTimeout(function () {
           URL.revokeObjectURL(url);
-        }, 60000);
-
-        statusElement.textContent =
-          "Download requested. Check your browser downloads.";
+        }, 5 * 60 * 1000);
       }, "image/png");
     }
 
