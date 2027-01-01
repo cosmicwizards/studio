@@ -37,77 +37,10 @@
       margin: 0 auto;
     }
 
-    a:focus-visible,
     button:focus-visible,
     input:focus-visible {
       outline: 3px solid #a996ffb0;
       outline-offset: 3px;
-    }
-
-    .drop-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      width: min(100%, 760px);
-      margin: 0 auto clamp(12px, 2vh, 20px);
-      padding: 12px 16px;
-      border: 1px solid #8b72e8;
-      border-radius: 15px;
-      background:
-        radial-gradient(ellipse at 85% 10%, #a88cff45, transparent 45%),
-        linear-gradient(120deg, #29204d, #171827 72%);
-      color: var(--text);
-      text-decoration: none;
-      box-shadow: 0 12px 32px #0004;
-      transition: transform .16s ease, border-color .16s ease;
-    }
-
-    .drop-banner:hover {
-      transform: translateY(-2px);
-      border-color: #c2b3ff;
-    }
-
-    .drop-banner-copy { min-width: 0; }
-
-    .drop-banner-tag {
-      display: block;
-      margin-bottom: 3px;
-      color: #d1c6ff;
-      font-size: .66rem;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .drop-banner h2 {
-      margin: 0;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      letter-spacing: -.03em;
-    }
-
-    .drop-banner p {
-      margin: 3px 0 0;
-      color: #c2bfd4;
-      font-size: .78rem;
-      line-height: 1.35;
-    }
-
-    .drop-banner-cta {
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-width: 100px;
-      padding: 9px 15px;
-      border: 1px solid #b5a4ff;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #8069ed, #6750cf);
-      color: #fff;
-      font-size: .84rem;
-      font-weight: 800;
-      white-space: nowrap;
     }
 
     .header {
@@ -171,14 +104,6 @@
       box-shadow: 0 18px 50px #0005;
     }
 
-    .section-title {
-      margin: 1px 0 9px;
-      color: #e9e4ff;
-      font-size: clamp(.94rem, 1.5vw, 1.05rem);
-      font-weight: 750;
-      text-align: center;
-    }
-
     .stage {
       position: relative;
       width: min(100%, 460px);
@@ -221,21 +146,6 @@
       background:
         linear-gradient(180deg, #00000012, transparent 20%, transparent 78%, #00000022),
         radial-gradient(ellipse at center, transparent 48%, #08081220 100%);
-    }
-
-    .stage-label {
-      position: absolute;
-      z-index: 3;
-      top: 8px;
-      left: 8px;
-      padding: 4px 7px;
-      border: 1px solid #ffffff25;
-      border-radius: 999px;
-      background: #11111ccc;
-      color: #eeebff;
-      font-size: .64rem;
-      font-weight: 650;
-      backdrop-filter: blur(8px);
     }
 
     .toolbar {
@@ -355,77 +265,6 @@
       text-align: right;
     }
 
-    /* Minimal matching footer links */
-    .site-footer {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: clamp(12px, 2vh, 20px) 0 4px;
-    }
-
-    .x-follow,
-    .cashmint-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 30px;
-      padding: 5px 10px;
-      border: 1px solid #34344d;
-      border-radius: 999px;
-      background: transparent;
-      color: #c6c4d7;
-      font-size: .72rem;
-      font-weight: 650;
-      line-height: 1;
-      text-decoration: none;
-      white-space: nowrap;
-      transition:
-        color .16s ease,
-        border-color .16s ease,
-        background .16s ease;
-    }
-
-    .x-follow:hover,
-    .cashmint-button:hover {
-      border-color: #71649f;
-      background: #211d31;
-      color: #f5f2ff;
-    }
-
-    .x-mark {
-      font-size: .85rem;
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .token-footer {
-      margin: 14px auto 0;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #13141f;
-      text-align: center;
-    }
-
-    .token-footer p {
-      margin: 0 0 6px;
-      color: #c6c4d7;
-      font-size: .7rem;
-      font-weight: 700;
-    }
-
-    .token-link {
-      color: #c9baff;
-      font-size: .72rem;
-      overflow-wrap: anywhere;
-      text-decoration: underline;
-      text-decoration-color: #8b72e8;
-      text-underline-offset: 3px;
-    }
-
     @media (max-width: 720px) {
       body { padding: 12px; }
 
@@ -443,17 +282,6 @@
     }
 
     @media (max-width: 420px) {
-      .drop-banner {
-        align-items: flex-start;
-        gap: 10px;
-        padding: 11px 12px;
-      }
-
-      .drop-banner-cta {
-        min-width: 82px;
-        padding: 8px 11px;
-      }
-
       .seed-panel,
       .handle-panel {
         grid-template-columns: 1fr;
@@ -475,16 +303,12 @@
 
     @media (max-height: 900px) and (min-width: 721px) {
       body { padding-top: 10px; padding-bottom: 10px; }
-      .drop-banner { margin-bottom: 10px; padding-top: 9px; padding-bottom: 9px; }
       .header { margin-bottom: 10px; }
       .studio { padding: 8px; }
-      .section-title { margin-bottom: 6px; }
       .toolbar { margin-top: 7px; }
       .seed-panel,
       .handle-panel { margin-top: 7px; padding: 7px; }
       .meta { margin-top: 4px; }
-      .site-footer { margin-top: 9px; }
-      .token-footer { margin-top: 9px; padding: 8px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -498,22 +322,6 @@
 </head>
 <body>
   <main>
-    <a
-      class="drop-banner"
-      href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Collect the limited Cosmic Wizards collectible drop on CashMint"
-    >
-      <div class="drop-banner-copy">
-        <span class="drop-banner-tag">✦ Limited drop on CashMint</span>
-        <h2>Cosmic Wizards are collectibles.</h2>
-      </div>
-      <span class="drop-banner-cta">
-        Collect <span aria-hidden="true">↗</span>
-      </span>
-    </a>
-
     <header class="header">
       <div class="eyebrow">Pixel art creator</div>
       <h1>Cosmic Wizard Studio</h1>
@@ -524,7 +332,6 @@
 
     <div class="studios">
       <section class="studio" aria-label="Wizard generator">
-
         <div class="stage" id="portraitStage">
           <canvas
             id="portraitCanvas"
@@ -569,7 +376,6 @@
       </section>
 
       <section class="studio" aria-label="Cosmic Wizards banner generator">
-
         <div class="stage banner-stage">
           <canvas
             id="bannerCanvas"
@@ -610,40 +416,6 @@
         </div>
       </section>
     </div>
-
-    <footer class="site-footer">
-      <a
-        class="x-follow"
-        href="https://x.com/cosmic_wizards"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Follow Cosmic Wizards on X"
-      >
-        <span class="x-mark" aria-hidden="true">𝕏</span>
-        Follow
-      </a>
-
-      <a
-        class="cashmint-button"
-        href="https://cashmint.cash/drop/drop-1798588781899-0oge2la"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="View Cosmic Wizards on CashMint"
-      >
-        CashMint <span aria-hidden="true">↗</span>
-      </a>
-    </footer>
-
-    <section class="token-footer" aria-label="Cosmic Wizards CashToken information">
-      <p>Cosmic Wizards CashToken ID</p>
-      <a
-        class="token-link"
-        href="https://tokenexplorer.cash/?tokenId=b99c2d37acec8cd4d352262cb268656ee4879d5d3f024e58447f2080c9e6eb72"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="View Cosmic Wizards CashToken on Token Explorer"
-      >b99c2d37acec8cd4d352262cb268656ee4879d5d3f024e58447f2080c9e6eb72</a>
-    </section>
   </main>
 
   <script>
